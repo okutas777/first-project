@@ -63,7 +63,7 @@ const signed = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(2).
 const money = x => Math.round(Math.abs(x)).toLocaleString('uk-UA');
 const changed = s => { if (!s) return '—'; const m = String(s).match(/(\d\d)\.(\d\d)\.\d{4} (\d\d:\d\d)/); return m ? (/або раніше/.test(s) ? '≤ ' : '') + `${m[1]}.${m[2]} ${m[3]}` : s; };
 const FX_ICONS = {
-  'Приватбанк': '<circle cx="12" cy="12" r="12" fill="#7CB342"/><path d="M8 6.5h4.5a5 5 0 0 1 5 5V16h-3.2v-4.2a2 2 0 0 0-2-2H8z" fill="#fff"/><rect x="6" y="14" width="4.5" height="4.5" fill="#111"/>',
+  'Приватбанк': '<circle cx="12" cy="12" r="12" fill="#fff"/><rect x="5" y="5" width="14" height="14" fill="#5FA83A"/><path d="M5 10.6A8.4 8.4 0 0 1 13.4 19" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="5" y="14.6" width="4.4" height="4.4" fill="#111"/>',
   'монобанк': '<circle cx="12" cy="12" r="12" fill="#111"/><text x="12" y="14.2" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="6.6" fill="#fff">mono</text>',
   'А-Банк': '<circle cx="12" cy="12" r="12" fill="#5CC85F"/><text x="12" y="16.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="14" fill="#111">a</text><path d="M10.2 5.6l2.6 1.9" stroke="#111" stroke-width="1.6" stroke-linecap="round"/>',
   'ОТП Банк': '<circle cx="12" cy="12" r="12" fill="#fff"/><path d="M12 4.5a7.5 7.5 0 1 0 7.2 5.4" fill="none" stroke="#1F6B3B" stroke-width="3.2"/><circle cx="12" cy="12.4" r="3.3" fill="#8CC63F"/><circle cx="17.4" cy="6.4" r="2" fill="#1F6B3B"/>',
