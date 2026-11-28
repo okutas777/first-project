@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Курси валют банків</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1c1f24; --muted:#6b7280; --line:#e5e7eb; --best:#e6f4ea; --bestText:#137333; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181c; --card:#1f2228; --text:#e8eaed; --muted:#9aa0a6; --line:#2f333a; --best:#1e3a2a; --bestText:#81c995; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:900px; margin:0 auto; padding:16px; }
+  h1 { font-size:22px; margin:8px 0 4px; }
+  .meta { color:var(--muted); font-size:14px; margin-bottom:16px; }
+  .warn { background:#fff4e5; color:#8a4b00; padding:8px 12px; border-radius:8px; font-size:14px; margin-bottom:12px; display:none; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td { padding:10px 12px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  thead th { font-size:13px; color:var(--muted); font-weight:600; }
+  thead tr:first-child th { text-align:center; }
+  tbody tr:last-child td { border-bottom:none; }
+  td.best { background:var(--best); color:var(--bestText); font-weight:600; }
+  .legend { color:var(--muted); font-size:13px; margin-top:10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Курси валют банків</h1>
+  <div class="meta" id="meta">Завантаження…</div>
+  <div class="warn" id="warn"></div>
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th></th><th colspan="2">USD</th><th colspan="2">EUR</th></tr>
+        <tr><th>Банк</th><th>Купівля</th><th>Продаж</th><th>Купівля</th><th>Продаж</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="legend">Зеленим — найкращий курс для клієнта: найвища купівля, найнижчий продаж.</div>
+</main>
+<script>
+const fmt = v => (typeof v === "number") ? v.toFixed(2) : "—";
+
+async function load() {
+  const meta = document.getElementById("meta");
+  try {
+    const res = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    render(data);
+  } catch (e) {
+    meta.textContent = "Не вдалося завантажити дані (" + e.message + ")";
+  }
+}
+
+function render(data) {
+  const meta = document.getElementById("meta");
+  const warn = document.getElementById("warn");
+  const updated = data.updated ? new Date(data.updated) : null;
+  meta.textContent = updated
+    ? "Оновлено: " + updated.toLocaleString("uk-UA", { dateStyle: "medium", timeStyle: "short" })
+    : "Час оновлення невідомий";
+
+  if (data.sample) {
+    warn.textContent = "Тестові дані — ще не підключено до збору курсів.";
+    warn.style.display = "block";
+  } else if (updated && Date.now() - updated.getTime() > 3 * 3600 * 1000) {
+    warn.textContent = "Дані не оновлювались понад 3 години.";
+    warn.style.display = "block";
+  }
+
+  const rates = data.rates || [];
+  const cols = [["USD","buy"],["USD","sell"],["EUR","buy"],["EUR","sell"]];
+  const best = {};
+  for (const [cur, side] of cols) {
+    const vals = rates.map(r => r[cur] && r[cur][side]).filter(v => typeof v === "number");
+    if (vals.length) best[cur + side] = side === "buy" ? Math.max(...vals) : Math.min(...vals);
+  }
+
+  const tbody = document.getElementById("rows");
+  tbody.innerHTML = "";
+  for (const r of rates) {
+    const tr = document.createElement("tr");
+    const name = document.createElement("td");
+    name.textContent = r.bank;
+    tr.appendChild(name);
+    for (const [cur, side] of cols) {
+      const v = r[cur] && r[cur][side];
+      const td = document.createElement("td");
+      td.textContent = fmt(v);
+      if (typeof v === "number" && v === best[cur + side]) td.className = "best";
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+}
+
+load();
+setInterval(load, 10 * 60 * 1000);
+</script>
+</body>
+</html>
