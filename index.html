@@ -62,14 +62,23 @@ const fmt = x => (x == null || isNaN(x)) ? '—' : (+x).toFixed(2).replace('.', 
 const signed = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(2).replace('.', ',');
 const money = x => Math.round(Math.abs(x)).toLocaleString('uk-UA');
 const changed = s => { if (!s) return '—'; const m = String(s).match(/(\d\d)\.(\d\d)\.\d{4} (\d\d:\d\d)/); return m ? (/або раніше/.test(s) ? '≤ ' : '') + `${m[1]}.${m[2]} ${m[3]}` : s; };
-const BADGES = {
-  'Приватбанк': ['ПБ', '#76B82A', '#fff'], 'монобанк': ['mono', '#000', '#fff'], 'А-Банк': ['А', '#00A651', '#fff'],
-  'ОТП Банк': ['OTP', '#52AE30', '#fff'], 'УкрСиббанк': ['УС', '#009F4D', '#fff'], 'Креді Агріколь': ['CA', '#007A73', '#fff'],
-  'Райффайзен': ['R', '#FFED00', '#000'], 'СЕНС': ['S', '#4B2BFF', '#fff'], 'Ощадбанк': ['О', '#005B3A', '#fff'],
-  'ПУМБ': ['П', '#E30613', '#fff'], 'Південний': ['Пд', '#C8102E', '#fff'], 'Укргазбанк': ['УГ', '#00843D', '#fff'],
-  'Альянс': ['Ал', '#1E3A8A', '#fff'], 'Юнекс Банк': ['Ю', '#E4002B', '#fff'],
+const FX_ICONS = {
+  'Приватбанк': '<circle cx="12" cy="12" r="12" fill="#7CB342"/><path d="M8 6.5h4.5a5 5 0 0 1 5 5V16h-3.2v-4.2a2 2 0 0 0-2-2H8z" fill="#fff"/><rect x="6" y="14" width="4.5" height="4.5" fill="#111"/>',
+  'монобанк': '<circle cx="12" cy="12" r="12" fill="#111"/><text x="12" y="14.2" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="6.6" fill="#fff">mono</text>',
+  'А-Банк': '<circle cx="12" cy="12" r="12" fill="#5CC85F"/><text x="12" y="16.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="14" fill="#111">a</text><path d="M10.2 5.6l2.6 1.9" stroke="#111" stroke-width="1.6" stroke-linecap="round"/>',
+  'ОТП Банк': '<circle cx="12" cy="12" r="12" fill="#fff"/><path d="M12 4.5a7.5 7.5 0 1 0 7.2 5.4" fill="none" stroke="#1F6B3B" stroke-width="3.2"/><circle cx="12" cy="12.4" r="3.3" fill="#8CC63F"/><circle cx="17.4" cy="6.4" r="2" fill="#1F6B3B"/>',
+  'УкрСиббанк': '<circle cx="12" cy="12" r="12" fill="#3C8A5C"/><path d="M14.6 6.8l2.6-.6-.9 2.5M7.4 10.6l-.8 2.6 2.5-.7M12.6 16.6l1.9 1.6.3-2.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Креді Агріколь': '<circle cx="12" cy="12" r="12" fill="#fff"/><text x="11.3" y="14.6" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="10" fill="#0B7A6E">CA</text><path d="M15.5 7.3l3-1.4" stroke="#E2001A" stroke-width="1.6" stroke-linecap="round"/><path d="M5.5 17h12.5" stroke="#0B7A6E" stroke-width="1.6" stroke-linecap="round"/>',
+  'Райффайзен': '<circle cx="12" cy="12" r="12" fill="#FFE500"/><path d="M7.4 17.6l9.2-9.2M16.6 17.6L7.4 8.4" stroke="#222" stroke-width="2.6" stroke-linecap="round"/><path d="M5.6 9.2l1.8-3 2.4 1.6M18.4 9.2l-1.8-3-2.4 1.6" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
+  'СЕНС': '<circle cx="12" cy="12" r="12" fill="#2E2EF5"/><text x="12" y="16.3" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="12.5" fill="#fff">s</text>',
+  'Ощадбанк': '<circle cx="12" cy="12" r="12" fill="#1F5A45"/><ellipse cx="12" cy="12" rx="4.6" ry="5.8" fill="none" stroke="#fff" stroke-width="2.4"/>',
+  'Альянс': '<circle cx="12" cy="12" r="12" fill="#fff"/><text x="12" y="16.2" text-anchor="middle" font-family="Comic Sans MS,Trebuchet MS,sans-serif" font-style="italic" font-weight="700" font-size="13" fill="#4DB3EA">a</text>',
+  'Укргазбанк': '<circle cx="12" cy="12" r="12" fill="#fff"/><path d="M12 6.5L19 12l-7 5.5L5 12z" fill="#7AB648"/><path d="M12.4 8.6c-1.8 1.4-2 3.1-.6 4.3-.9-1.4.3-2.2.9-3 .3 1.5 1.5 1.9 1 3.6 1.3-1.6.6-3.6-1.3-4.9z" fill="#fff"/>',
+  'Південний': '<circle cx="12" cy="12" r="12" fill="#fff"/><path d="M12 12L9.46 6.14L13.95 2.81z" fill="#3E6E8E"/><path d="M12 12L16.70 7.68L13.95 2.81z" fill="#F2B75A"/><path d="M12 12L17.86 9.46L21.19 13.95z" fill="#E98A3B"/><path d="M12 12L16.32 16.70L21.19 13.95z" fill="#5DB8A6"/><path d="M12 12L14.54 17.86L10.05 21.19z" fill="#3E6E8E"/><path d="M12 12L7.30 16.32L10.05 21.19z" fill="#F2B75A"/><path d="M12 12L6.14 14.54L2.81 10.05z" fill="#E98A3B"/><path d="M12 12L7.68 7.30L2.81 10.05z" fill="#5DB8A6"/>',
+  'Юнекс Банк': '<circle cx="12" cy="12" r="12" fill="#E53B2C"/><text x="12" y="11.2" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="6" fill="#fff">Unex</text><text x="12" y="17" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="6" fill="#fff">Bank</text>',
+  'ПУМБ': '<circle cx="12" cy="12" r="12" fill="#E2312F"/><text x="12" y="14.3" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="6.8" fill="#fff">пумб</text>',
 };
-const badge = r => { const b = BADGES[r.bank]; return b ? { t: b[0], bg: b[1], fg: b[2] } : { t: r.bank.slice(0, 2), bg: '#888', fg: '#fff' }; };
+
 let DATA = [];
 let SORT = 'usd';
 const PENDING = ['ПУМБ'];
@@ -118,21 +127,26 @@ function drawStrip() {
     g.append('text').attr('x', 0).attr('y', Y + 4).text(name).style('font-weight', 700).style('fill', 'var(--fg)');
     g.append('line').attr('x1', L).attr('x2', W - R).attr('y1', Y).attr('y2', Y).style('stroke', 'var(--grid)');
     const px = new Map(); let last = -Infinity;
-    shown.forEach(r => { const p = Math.max(x(+r[c]), last + 28); px.set(r.bank, p); last = p; });
+    shown.forEach(r => { const p = Math.max(x(+r[c]), last + 30); px.set(r.bank, p); last = p; });
     const over = last - (W - R); if (over > 0) shown.forEach(r => px.set(r.bank, px.get(r.bank) - over));
     shown.forEach((r, j) => {
-      const us = r.ours === 'так', b = badge(r);
+      const us = r.ours === 'так', icon = FX_ICONS[r.bank];
       const p = g.append('g').attr('transform', `translate(${px.get(r.bank)},${Y})`);
-      p.append('circle').attr('r', 12).style('fill', us ? 'var(--us)' : b.bg)
-        .style('stroke', us ? 'var(--fg)' : 'var(--panel)').style('stroke-width', 2).style('cursor', 'pointer')
+      if (us || !icon) {
+        p.append('circle').attr('r', 12).style('fill', us ? 'var(--us)' : '#888').style('stroke', us ? 'var(--fg)' : 'var(--panel)').style('stroke-width', 2);
+        p.append('text').attr('text-anchor', 'middle').attr('dy', '0.35em').style('pointer-events', 'none')
+          .style('font-weight', 700).style('font-size', '9px').style('fill', '#fff').text(us ? 'Ми' : r.bank.slice(0, 2));
+      } else {
+        p.append('g').attr('transform', 'translate(-12,-12)').style('pointer-events', 'none').html(icon);
+        p.append('circle').attr('r', 12).style('fill', 'none').style('stroke', 'var(--line)').style('stroke-width', 1).style('pointer-events', 'none');
+      }
+      p.append('circle').attr('r', 13).style('fill', 'transparent').style('cursor', 'pointer')
         .on('click', ev => {
           ev.stopPropagation(); const [mx, my] = d3.pointer(ev, el);
           tip.style('display', null).text(`${r.bank}: ${fmt(r[c])} грн`);
           const tw = tip.node().offsetWidth;
           tip.style('left', Math.min(Math.max(0, mx - tw / 2), el.clientWidth - tw) + 'px').style('top', (my - 40) + 'px');
         });
-      p.append('text').attr('text-anchor', 'middle').attr('dy', '0.35em').style('pointer-events', 'none')
-        .style('font-weight', 700).style('font-size', '9px').style('fill', us ? '#fff' : b.fg).text(us ? 'Ми' : b.t);
       p.append('text').attr('class', us ? 'lbl-ours' : '').attr('text-anchor', 'middle').attr('y', j % 2 === 0 ? -20 : 30).text(fmt(r[c]));
     });
   });
