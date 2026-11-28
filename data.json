@@ -9,10 +9,10 @@
   "eur_best": 49.79,
   "eur_best_at": "16:56",
   "best": "45,30 / 49,79",
-  "checked": "2026-11-28 19:07+02:00",
+  "checked": "2026-11-28 22:26+02:00",
   "bank_time": "27.11.2026 18:10",
   "source": "accordbank.com.ua, блок «online»",
-  "snapshots": 19,
+  "snapshots": 20,
   "changed": "27.11.2026 18:10 (дані банку)"
  },
  {
@@ -25,10 +25,10 @@
   "eur_best": 50.0,
   "eur_best_at": "16:56",
   "best": "45,45 / 50,00",
-  "checked": "2026-11-28 19:07+02:00",
+  "checked": "2026-11-28 22:26+02:00",
   "bank_time": "",
   "source": "api.privatbank.ua, безготівковий курс (coursid=11)",
-  "snapshots": 19,
+  "snapshots": 20,
   "changed": "28.11.2026 16:56 або раніше (за нашими перевірками)"
  },
  {
@@ -41,10 +41,10 @@
   "eur_best": 49.99,
   "eur_best_at": "16:56",
   "best": "45,44 / 49,99",
-  "checked": "2026-11-28 19:07+02:00",
+  "checked": "2026-11-28 22:26+02:00",
   "bank_time": "28.11.2026 03:46",
   "source": "api.monobank.ua/bank/currency",
-  "snapshots": 19,
+  "snapshots": 20,
   "changed": "28.11.2026 03:46 (дані банку)"
  },
  {
@@ -57,10 +57,10 @@
   "eur_best": 49.98,
   "eur_best_at": "17:28",
   "best": "45,44 / 49,98",
-  "checked": "2026-11-28 19:07+02:00",
+  "checked": "2026-11-28 22:26+02:00",
   "bank_time": "",
   "source": "a-bank.com.ua, «Курси валют у застосунку» (exchangeRates.processing)",
-  "snapshots": 14,
+  "snapshots": 15,
   "changed": "28.11.2026 17:28 або раніше (за нашими перевірками)"
  },
  {
@@ -73,10 +73,10 @@
   "eur_best": 49.75,
   "eur_best_at": "17:32",
   "best": "45,25 / 49,75",
-  "checked": "2026-11-28 19:07+02:00",
+  "checked": "2026-11-28 22:26+02:00",
   "bank_time": "",
   "source": "otpbank.com.ua, вкладка «OTP Bank UA» (застосунок)",
-  "snapshots": 13,
+  "snapshots": 14,
   "changed": "28.11.2026 17:32 або раніше (за нашими перевірками)"
  },
  {
@@ -105,10 +105,10 @@
   "eur_best": 49.58,
   "eur_best_at": "17:40",
   "best": "45,22 / 49,58",
-  "checked": "2026-11-28 19:07+02:00",
+  "checked": "2026-11-28 22:26+02:00",
   "bank_time": "",
   "source": "credit-agricole.ua/kurs-valyut, вкладка «On-line»",
-  "snapshots": 11,
+  "snapshots": 12,
   "changed": "28.11.2026 17:40 або раніше (за нашими перевірками)"
  },
  {
@@ -121,11 +121,11 @@
   "eur_best": 49.85,
   "eur_best_at": "18:56",
   "best": "45,50 / 49,85",
-  "checked": "2026-11-28 19:07+02:00",
-  "bank_time": "28.11.2026 19:01",
+  "checked": "2026-11-28 22:26+02:00",
+  "bank_time": "28.11.2026 22:01",
   "source": "unexbank.ua, «В приложении» (non-cash)",
-  "snapshots": 5,
-  "changed": "28.11.2026 19:01 (дані банку)"
+  "snapshots": 6,
+  "changed": "28.11.2026 22:01 (дані банку)"
  },
  {
   "bank": "Райффайзен",
