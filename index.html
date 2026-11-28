@@ -35,6 +35,10 @@ td.best{color:var(--ok);font-weight:700}
 tbody tr.r{cursor:pointer}
 tr.rh td{white-space:normal;text-align:left;font-weight:400;color:var(--muted);font-size:13px}
 .note{font-size:12px;color:var(--muted);margin:0}
+.thead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.thead h2{margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--bg)}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:4px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .err{color:var(--bad)}
 </style>
 </head>
@@ -46,7 +50,7 @@ tr.rh td{white-space:normal;text-align:left;font-weight:400;color:var(--muted);f
     <div class="cur"><span class="lbl">EUR</span><span class="big" id="big-eur">—</span><button class="chip" id="chip-eur" type="button">—</button><p class="hint" id="hint-eur" hidden></p></div>
   </div></section>
   <section class="card"><h2>Де ми серед конкурентів</h2><div class="strip" id="strip"></div></section>
-  <section class="card"><h2>Курси банків зараз</h2><div class="tbl"><table>
+  <section class="card"><div class="thead"><h2>Курси банків зараз</h2><div class="seg" role="group" aria-label="Сортувати за"><button type="button" data-sort="usd" aria-pressed="true">USD</button><button type="button" data-sort="eur" aria-pressed="false">EUR</button></div></div><div class="tbl"><table>
     <thead><tr><th>Банк</th><th>USD</th><th>EUR</th><th>Найкращий за день, USD / EUR</th><th>Банк змінив курс</th></tr></thead>
     <tbody id="rows"></tbody></table></div></section>
   <p class="note">Не відстежується: ПУМБ.</p>
@@ -66,6 +70,7 @@ const BADGES = {
 };
 const badge = r => { const b = BADGES[r.bank]; return b ? { t: b[0], bg: b[1], fg: b[2] } : { t: r.bank.slice(0, 2), bg: '#888', fg: '#fff' }; };
 let DATA = [];
+let SORT = 'usd';
 
 function position(c) {
   const ours = DATA.find(r => r.ours === 'так'), comps = DATA.filter(r => r.ours !== 'так');
@@ -134,7 +139,7 @@ function drawStrip() {
 function drawRows() {
   const tb = document.getElementById('rows'); tb.innerHTML = '';
   const minU = d3.min(DATA, r => +r.usd), minE = d3.min(DATA, r => +r.eur);
-  DATA.slice().sort((a, b) => (a.ours === 'так' ? -1 : b.ours === 'так' ? 1 : a.usd - b.usd || a.eur - b.eur)).forEach(r => {
+  DATA.slice().sort((a, b) => { const o = SORT === 'usd' ? 'eur' : 'usd'; return a.ours === 'так' ? -1 : b.ours === 'так' ? 1 : a[SORT] - b[SORT] || a[o] - b[o]; }).forEach(r => {
     const tr = document.createElement('tr'); tr.className = 'r' + (r.ours === 'так' ? ' ours' : '');
     [r.bank, fmt(r.usd), fmt(r.eur), `${fmt(r.usd_best)} / ${fmt(r.eur_best)}`, changed(r.changed)].forEach((v, i) => {
       const td = document.createElement('td'); td.textContent = v;
@@ -149,6 +154,11 @@ function drawRows() {
   });
 }
 
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  SORT = b.dataset.sort;
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  if (DATA.length) drawRows();
+});
 function drawAll() { drawOurs(); drawStrip(); drawRows(); }
 fetch('data.json?t=' + Date.now(), { cache: 'no-store' })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
