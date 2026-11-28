@@ -33,6 +33,7 @@ th:first-child,td:first-child{text-align:left}
 td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 tr.ours td{font-weight:700}tr.ours td:first-child{box-shadow:inset 3px 0 0 var(--us);color:var(--us)}
 td.best{color:var(--ok);font-weight:700}
+tr.pend td{color:var(--muted)}
 tbody tr.r{cursor:pointer}
 tr.rh td{white-space:normal;text-align:left;font-weight:400;color:var(--muted);font-size:13px}
 .note{font-size:12px;color:var(--muted);margin:0}
@@ -54,7 +55,6 @@ tr.rh td{white-space:normal;text-align:left;font-weight:400;color:var(--muted);f
   <section class="card"><div class="thead"><h2>Курси банків зараз</h2><div class="seg" role="group" aria-label="Сортувати за"><button type="button" data-sort="usd" aria-pressed="true">USD</button><button type="button" data-sort="eur" aria-pressed="false">EUR</button></div></div><div class="tbl"><table>
     <thead><tr><th>Банк</th><th>USD</th><th>EUR</th><th>Найкращий за день, USD / EUR</th><th>Банк змінив курс</th></tr></thead>
     <tbody id="rows"></tbody></table></div></section>
-  <p class="note">Не відстежується: ПУМБ.</p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
@@ -72,6 +72,7 @@ const BADGES = {
 const badge = r => { const b = BADGES[r.bank]; return b ? { t: b[0], bg: b[1], fg: b[2] } : { t: r.bank.slice(0, 2), bg: '#888', fg: '#fff' }; };
 let DATA = [];
 let SORT = 'usd';
+const PENDING = ['ПУМБ'];
 
 function position(c) {
   const ours = DATA.find(r => r.ours === 'так'), comps = DATA.filter(r => r.ours !== 'так');
@@ -152,6 +153,12 @@ function drawRows() {
     htd.textContent = `Джерело: ${r.source}.${r.changed ? ` Курс змінено: ${r.changed}.` : ''} Найкращий за день: USD о ${r.usd_best_at}, EUR о ${r.eur_best_at}; перевірок сьогодні: ${r.snapshots}.`;
     hr.appendChild(htd); tr.onclick = () => { hr.hidden = !hr.hidden; };
     tb.append(tr, hr);
+  });
+  // Банки, курс яких ще не надходить: показуємо в самому кінці з прочерками
+  PENDING.filter(b => !DATA.some(r => r.bank === b)).forEach(b => {
+    const tr = document.createElement('tr'); tr.className = 'pend';
+    [b, '—', '—', '—', '—'].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    tb.appendChild(tr);
   });
 }
 
