@@ -24,7 +24,7 @@ h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 10px;font-weight:600}
 .chip.good .dot{background:var(--ok)}.chip.mid .dot{background:var(--warn)}.chip.bad .dot{background:var(--bad)}
 .hint{font-size:13px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0;line-height:1.45}
 .strip{position:relative}.strip svg{display:block;width:100%;overflow:visible}
-.strip text{font-size:12px;fill:var(--muted)}.strip .lbl-ours{fill:var(--fg);font-weight:700}
+.strip text.v,.strip text.cur{font-size:12px;fill:var(--muted)}.strip text.v.lbl-ours{fill:var(--fg);font-weight:700}
 .tip{position:absolute;pointer-events:none;background:var(--tipbg);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap}
 .tbl{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -124,7 +124,7 @@ function drawStrip() {
     const lo = d3.min(vals), hi = d3.max(vals), pad = Math.max((hi - lo) * 0.12, 0.02);
     const x = d3.scaleLinear().domain([lo - pad, hi + pad]).range([L, W - R]);
     const g = svg.append('g').attr('transform', `translate(0,${top + i * rowH})`);
-    g.append('text').attr('x', 0).attr('y', Y + 4).text(name).style('font-weight', 700).style('fill', 'var(--fg)');
+    g.append('text').attr('class', 'cur').attr('x', 0).attr('y', Y + 4).text(name).style('font-weight', 700).style('fill', 'var(--fg)');
     g.append('line').attr('x1', L).attr('x2', W - R).attr('y1', Y).attr('y2', Y).style('stroke', 'var(--grid)');
     const px = new Map(); let last = -Infinity;
     shown.forEach(r => { const p = Math.max(x(+r[c]), last + 30); px.set(r.bank, p); last = p; });
@@ -147,7 +147,7 @@ function drawStrip() {
           const tw = tip.node().offsetWidth;
           tip.style('left', Math.min(Math.max(0, mx - tw / 2), el.clientWidth - tw) + 'px').style('top', (my - 40) + 'px');
         });
-      p.append('text').attr('class', us ? 'lbl-ours' : '').attr('text-anchor', 'middle').attr('y', j % 2 === 0 ? -20 : 30).text(fmt(r[c]));
+      p.append('text').attr('class', us ? 'v lbl-ours' : 'v').attr('text-anchor', 'middle').attr('y', j % 2 === 0 ? -20 : 30).text(fmt(r[c]));
     });
   });
 }
