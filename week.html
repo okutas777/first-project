@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Динаміка тижня</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--fg:#14171c;--muted:#6b7280;--line:#e5e7eb;--grid:#e3e6ea;--ok:#137a3a;--us:#D52B1E;--med:#8a94a3;--best:#1f9d55;--tipbg:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121418;--panel:#1c1f25;--fg:#e8eaed;--muted:#9aa0a6;--line:#2c3038;--grid:#2f343c;--ok:#4cc27a;--us:#f0584c;--med:#9aa3b0;--best:#4cc27a;--tipbg:#262a31}}
+:root[data-theme="dark"]{--bg:#121418;--panel:#1c1f25;--fg:#e8eaed;--muted:#9aa0a6;--line:#2c3038;--grid:#2f343c;--ok:#4cc27a;--us:#f0584c;--med:#9aa3b0;--best:#4cc27a;--tipbg:#262a31}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+.fx{max-width:860px;margin:0 auto;padding:20px 16px 32px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0;font-weight:600}
+.sub{color:var(--muted);font-size:13px;margin:4px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--bg)}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:4px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.chart{position:relative}.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font-size:12px;fill:var(--muted)}
+.tip{position:absolute;pointer-events:none;background:var(--tipbg);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap;line-height:1.5}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--muted);font-weight:600;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr.ours td{font-weight:700}tr.ours td:first-child{box-shadow:inset 3px 0 0 var(--us);color:var(--us)}
+tr.place td{color:var(--muted);font-size:13px}
+td.best{color:var(--ok);font-weight:700}
+.up{color:#b42318}.down{color:var(--ok)}
+.err{color:#b42318}
+</style>
+</head>
+<body>
+<div class="fx">
+  <header><h1>Динаміка тижня <span id="week"></span></h1><p class="sub">Курси купівлі валюти онлайн · оновлено <span id="upd">—</span></p></header>
+  <section class="card">
+    <div class="head"><h2>Курс по днях</h2><div class="seg" role="group" aria-label="Валюта"><button type="button" data-c="usd" aria-pressed="true">USD</button><button type="button" data-c="eur" aria-pressed="false">EUR</button></div></div>
+    <div class="legend"><span><i style="border-color:var(--us)"></i>Акордбанк</span><span><i style="border-color:var(--best)"></i>Найкращий конкурент</span><span><i style="border-color:var(--med);border-top-style:dashed"></i>Середній по ринку</span></div>
+    <div class="chart" id="chart"></div>
+  </section>
+  <section class="card">
+    <div class="head"><h2>Курси банків на кінець дня</h2></div>
+    <div class="tbl"><table><thead id="thead"></thead><tbody id="rows"></tbody></table></div>
+  </section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+const fmt = x => x == null ? '—' : (+x).toFixed(2).replace('.', ',');
+const signed = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(2).replace('.', ',');
+let W = null, C = 'usd';
+
+function drawChart() {
+  const el = document.getElementById('chart'); el.innerHTML = '';
+  const s = W.series[C], days = W.days;
+  const lines = [['ours', 'var(--us)', 'Акордбанк', ''], ['best', 'var(--best)', 'Найкращий конкурент', ''], ['median', 'var(--med)', 'Середній по ринку', '5 4']];
+  const vals = lines.flatMap(([k]) => s[k]).filter(v => v != null);
+  if (!vals.length) { el.textContent = 'Даних за цей тиждень ще немає.'; return; }
+  const w = Math.max(280, el.clientWidth), h = 230, m = { l: 44, r: 16, t: 14, b: 26 };
+  const lo = d3.min(vals), hi = d3.max(vals), pad = Math.max((hi - lo) * 0.15, 0.03);
+  const x = d3.scalePoint().domain(days).range([m.l, w - m.r]).padding(0.3);
+  const y = d3.scaleLinear().domain([lo - pad, hi + pad]).range([h - m.b, m.t]).nice();
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('height', h).attr('role', 'img').attr('aria-label', 'Курс по днях');
+  const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+  y.ticks(4).forEach(t => {
+    svg.append('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--grid)');
+    svg.append('text').attr('x', m.l - 6).attr('y', y(t) + 4).attr('text-anchor', 'end').text(fmt(t));
+  });
+  const dn = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
+  days.forEach((d, i) => svg.append('text').attr('x', x(d)).attr('y', h - 6).attr('text-anchor', 'middle').text(`${dn[i]} ${d}`));
+  lines.forEach(([k, col, , dash]) => {
+    const pts = days.map((d, i) => [d, s[k][i]]).filter(p => p[1] != null);
+    svg.append('path').attr('d', d3.line().x(p => x(p[0])).y(p => y(p[1]))(pts)).style('fill', 'none').style('stroke', col)
+      .style('stroke-width', k === 'ours' ? 3 : 2).style('stroke-dasharray', dash);
+    pts.forEach(p => svg.append('circle').attr('cx', x(p[0])).attr('cy', y(p[1])).attr('r', k === 'ours' ? 4.5 : 3.5).style('fill', col).style('stroke', 'var(--panel)').style('stroke-width', 1.5));
+  });
+  // підпис нашого курсу біля кожної точки
+  days.forEach((d, i) => { if (s.ours[i] != null) svg.append('text').attr('x', x(d)).attr('y', y(s.ours[i]) - 10).attr('text-anchor', 'middle').style('fill', 'var(--us)').style('font-weight', 700).text(fmt(s.ours[i])); });
+  // зона дотику на кожен день
+  days.forEach((d, i) => {
+    svg.append('rect').attr('x', x(d) - x.step() / 2).attr('y', m.t).attr('width', x.step()).attr('height', h - m.t - m.b).style('fill', 'transparent').style('cursor', 'pointer')
+      .on('click', ev => {
+        ev.stopPropagation(); if (s.ours[i] == null && s.best[i] == null) return;
+        tip.style('display', null).html(`<b>${dn[i]} ${d}</b><br>Акордбанк: ${fmt(s.ours[i])}${s.place[i] ? ` (${s.place[i]} місце)` : ''}<br>Найкращий: ${s.best_bank[i] || '—'} ${fmt(s.best[i])}<br>Середній: ${fmt(s.median[i])}`);
+        const tw = tip.node().offsetWidth; tip.style('left', Math.min(Math.max(0, x(d) - tw / 2), el.clientWidth - tw) + 'px').style('top', '0px');
+      });
+  });
+  el.onclick = () => tip.style('display', 'none');
+}
+
+function drawTable() {
+  const dn = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
+  document.getElementById('thead').innerHTML = `<tr><th>Банк</th>${W.days.map((d, i) => `<th>${dn[i]}<br>${d}</th>`).join('')}<th>За тиждень</th></tr>`;
+  const mins = W.days.map((_, i) => d3.min(W.banks, b => b[C][i]));
+  const lastVal = b => { for (let i = b[C].length - 1; i >= 0; i--) if (b[C][i] != null) return b[C][i]; return Infinity; };
+  const rows = W.banks.slice().sort((a, b) => (a.ours ? -1 : b.ours ? 1 : lastVal(a) - lastVal(b)));
+  const tb = document.getElementById('rows'); tb.innerHTML = '';
+  rows.forEach(b => {
+    const v = b[C].filter(x => x != null), d = v.length > 1 ? v[v.length - 1] - v[0] : null;
+    const tr = document.createElement('tr'); if (b.ours) tr.className = 'ours';
+    tr.innerHTML = `<td>${b.bank}</td>` + b[C].map((x, i) => `<td class="${x != null && x === mins[i] ? 'best' : ''}">${fmt(x)}</td>`).join('') +
+      `<td class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d == null ? '—' : Math.abs(d) < 0.005 ? '0,00' : signed(d)}</td>`;
+    tb.appendChild(tr);
+    if (b.ours) {
+      const pr = document.createElement('tr'); pr.className = 'place';
+      pr.innerHTML = `<td>Наше місце</td>` + W.series[C].place.map(p => `<td>${p ?? '—'}</td>`).join('') + '<td></td>';
+      tb.appendChild(pr);
+    }
+  });
+}
+
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  C = b.dataset.c; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  if (W) { drawChart(); drawTable(); }
+});
+fetch('week.json?t=' + Date.now(), { cache: 'no-store' })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => { W = d; document.getElementById('week').textContent = d.week; document.getElementById('upd').textContent = d.updated; drawChart(); drawTable(); })
+  .catch(e => { document.getElementById('upd').innerHTML = `<span class="err">не вдалося завантажити дані (${e.message})</span>`; });
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => W && drawChart(), 150); });
+</script>
+</body>
+</html>
