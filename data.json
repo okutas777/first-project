@@ -2,18 +2,18 @@
  {
   "bank": "Акордбанк",
   "ours": "так",
-  "usd": 45.29,
-  "eur": 49.51,
-  "usd_best": 45.29,
-  "usd_best_at": "11:03",
-  "eur_best": 49.51,
-  "eur_best_at": "11:03",
-  "best": "45,29 / 49,51",
-  "checked": "2026-11-30 16:04+02:00",
-  "bank_time": "30.11.2026 10:50",
+  "usd": 45.24,
+  "eur": 49.49,
+  "usd_best": 45.24,
+  "usd_best_at": "17:04",
+  "eur_best": 49.49,
+  "eur_best_at": "17:04",
+  "best": "45,24 / 49,49",
+  "checked": "2026-11-30 17:04+02:00",
+  "bank_time": "30.11.2026 16:05",
   "source": "accordbank.com.ua, блок «online»",
-  "snapshots": 11,
-  "changed": "30.11.2026 10:50 (дані банку)"
+  "snapshots": 12,
+  "changed": "30.11.2026 16:05 (дані банку)"
  },
  {
   "bank": "Приватбанк",
@@ -25,10 +25,10 @@
   "eur_best": 50.0,
   "eur_best_at": "09:03",
   "best": "45,45 / 50,00",
-  "checked": "2026-11-30 16:04+02:00",
+  "checked": "2026-11-30 17:04+02:00",
   "bank_time": "",
   "source": "api.privatbank.ua, безготівковий курс (coursid=11)",
-  "snapshots": 11,
+  "snapshots": 12,
   "changed": "28.11.2026 16:56 або раніше (за нашими перевірками)"
  },
  {
@@ -41,10 +41,10 @@
   "eur_best": 49.88,
   "eur_best_at": "14:03",
   "best": "45,44 / 49,88",
-  "checked": "2026-11-30 16:04+02:00",
+  "checked": "2026-11-30 17:04+02:00",
   "bank_time": "30.11.2026 13:50",
   "source": "api.monobank.ua/bank/currency",
-  "snapshots": 11,
+  "snapshots": 12,
   "changed": "30.11.2026 13:50 (дані банку)"
  },
  {
@@ -57,10 +57,10 @@
   "eur_best": 49.89,
   "eur_best_at": "11:03",
   "best": "45,43 / 49,89",
-  "checked": "2026-11-30 16:04+02:00",
+  "checked": "2026-11-30 17:04+02:00",
   "bank_time": "",
   "source": "a-bank.com.ua, «Курси валют у застосунку» (exchangeRates.processing)",
-  "snapshots": 11,
+  "snapshots": 12,
   "changed": "30.11.2026 11:03 (за нашими перевірками)"
  },
  {
@@ -73,10 +73,10 @@
   "eur_best": 49.5,
   "eur_best_at": "16:04",
   "best": "45,25 / 49,50",
-  "checked": "2026-11-30 16:04+02:00",
+  "checked": "2026-11-30 17:04+02:00",
   "bank_time": "",
   "source": "otpbank.com.ua, вкладка «OTP Bank UA» (застосунок)",
-  "snapshots": 11,
+  "snapshots": 12,
   "changed": "30.11.2026 16:04 (за нашими перевірками)"
  },
  {
@@ -89,10 +89,10 @@
   "eur_best": 49.89,
   "eur_best_at": "16:04",
   "best": "45,43 / 49,89",
-  "checked": "2026-11-30 16:04+02:00",
+  "checked": "2026-11-30 17:04+02:00",
   "bank_time": "",
   "source": "ukrsibbank.com UKRSIB online",
-  "snapshots": 11,
+  "snapshots": 12,
   "changed": "30.11.2026 16:04 (за нашими перевірками)"
  },
  {
@@ -105,10 +105,10 @@
   "eur_best": 49.5,
   "eur_best_at": "16:04",
   "best": "45,29 / 49,50",
-  "checked": "2026-11-30 16:04+02:00",
+  "checked": "2026-11-30 17:04+02:00",
   "bank_time": "",
   "source": "credit-agricole.ua/kurs-valyut, вкладка «On-line»",
-  "snapshots": 10,
+  "snapshots": 11,
   "changed": "30.11.2026 16:04 (за нашими перевірками)"
  },
  {
@@ -121,43 +121,43 @@
   "eur_best": 49.57,
   "eur_best_at": "14:03",
   "best": "45,37 / 49,57",
-  "checked": "2026-11-30 16:04+02:00",
+  "checked": "2026-11-30 17:04+02:00",
   "bank_time": "",
   "source": "unexbank.ua «В приложении» (non-cash)",
-  "snapshots": 9,
+  "snapshots": 10,
   "changed": "30.11.2026 14:03 (за нашими перевірками)"
  },
  {
   "bank": "Райффайзен",
   "ours": "ні",
-  "usd": 45.27,
-  "eur": 49.67,
+  "usd": 45.29,
+  "eur": 49.7,
   "usd_best": 45.27,
   "usd_best_at": "16:04",
   "eur_best": 49.67,
   "eur_best_at": "16:04",
   "best": "45,27 / 49,67",
-  "checked": "2026-11-30 16:04+02:00",
+  "checked": "2026-11-30 17:04+02:00",
   "bank_time": "",
   "source": "raiffeisen.ua MyRaif",
-  "snapshots": 11,
-  "changed": "30.11.2026 16:04 (за нашими перевірками)"
+  "snapshots": 12,
+  "changed": "30.11.2026 17:04 (за нашими перевірками)"
  },
  {
   "bank": "СЕНС",
   "ours": "ні",
-  "usd": 45.3,
-  "eur": 49.75,
+  "usd": 45.35,
+  "eur": 49.7,
   "usd_best": 45.3,
   "usd_best_at": "15:05",
-  "eur_best": 49.75,
-  "eur_best_at": "15:05",
-  "best": "45,30 / 49,75",
-  "checked": "2026-11-30 16:04+02:00",
+  "eur_best": 49.7,
+  "eur_best_at": "17:04",
+  "best": "45,30 / 49,70",
+  "checked": "2026-11-30 17:04+02:00",
   "bank_time": "",
   "source": "sensebank.ua Онлайн",
-  "snapshots": 9,
-  "changed": "30.11.2026 15:05 (за нашими перевірками)"
+  "snapshots": 10,
+  "changed": "30.11.2026 17:04 (за нашими перевірками)"
  },
  {
   "bank": "Ощадбанк",
@@ -169,10 +169,10 @@
   "eur_best": 49.9,
   "eur_best_at": "09:03",
   "best": "45,30 / 49,90",
-  "checked": "2026-11-30 16:04+02:00",
+  "checked": "2026-11-30 17:04+02:00",
   "bank_time": "",
   "source": "oschadbank.ua Мобільний Ощад",
-  "snapshots": 11,
+  "snapshots": 12,
   "changed": "28.11.2026 17:57 або раніше (за нашими перевірками)"
  },
  {
@@ -185,10 +185,10 @@
   "eur_best": 50.0,
   "eur_best_at": "09:03",
   "best": "45,20 / 50,00",
-  "checked": "2026-11-30 16:04+02:00",
+  "checked": "2026-11-30 17:04+02:00",
   "bank_time": "",
   "source": "bank.com.ua Мобільний банкінг",
-  "snapshots": 11,
+  "snapshots": 12,
   "changed": "28.11.2026 19:02 або раніше (за нашими перевірками)"
  },
  {
@@ -201,10 +201,10 @@
   "eur_best": 49.75,
   "eur_best_at": "09:03",
   "best": "45,45 / 49,75",
-  "checked": "2026-11-30 16:04+02:00",
+  "checked": "2026-11-30 17:04+02:00",
   "bank_time": "",
   "source": "ugb.ua mobile",
-  "snapshots": 11,
+  "snapshots": 12,
   "changed": "28.11.2026 19:02 або раніше (за нашими перевірками)"
  },
  {
@@ -217,10 +217,10 @@
   "eur_best": 49.65,
   "eur_best_at": "13:03",
   "best": "45,30 / 49,65",
-  "checked": "2026-11-30 16:04+02:00",
+  "checked": "2026-11-30 17:04+02:00",
   "bank_time": "",
   "source": "alb.ua Картковий Основний",
-  "snapshots": 11,
+  "snapshots": 12,
   "changed": "30.11.2026 13:03 (за нашими перевірками)"
  },
  {
@@ -233,10 +233,10 @@
   "eur_best": 50.0,
   "eur_best_at": "09:23",
   "best": "45,50 / 50,00",
-  "checked": "2026-11-30 16:04+02:00",
-  "bank_time": "30.11.2026 12:05",
+  "checked": "2026-11-30 17:04+02:00",
+  "bank_time": "30.11.2026 16:05",
   "source": "застосунок ПУМБ, скрін від власника в боті",
-  "snapshots": 8,
-  "changed": "30.11.2026 12:05 (дані банку)"
+  "snapshots": 9,
+  "changed": "30.11.2026 16:05 (дані банку)"
  }
 ]
