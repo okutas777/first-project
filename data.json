@@ -9,10 +9,10 @@
   "eur_best": 49.62,
   "eur_best_at": "09:03",
   "best": "45,35 / 49,62",
-  "checked": "2026-12-01 09:35+02:00",
+  "checked": "2026-12-01 09:39+02:00",
   "bank_time": "01.12.2026 09:00",
   "source": "accordbank.com.ua, блок «online»",
-  "snapshots": 2,
+  "snapshots": 3,
   "changed": "01.12.2026 09:00 (дані банку)"
  },
  {
@@ -25,10 +25,10 @@
   "eur_best": 49.75,
   "eur_best_at": "09:03",
   "best": "45,45 / 49,75",
-  "checked": "2026-12-01 09:35+02:00",
+  "checked": "2026-12-01 09:39+02:00",
   "bank_time": "",
   "source": "api.privatbank.ua, безготівковий курс (coursid=11)",
-  "snapshots": 2,
+  "snapshots": 3,
   "changed": "01.12.2026 09:03 (за нашими перевірками)"
  },
  {
@@ -41,10 +41,10 @@
   "eur_best": 49.74,
   "eur_best_at": "09:03",
   "best": "45,44 / 49,74",
-  "checked": "2026-12-01 09:35+02:00",
+  "checked": "2026-12-01 09:39+02:00",
   "bank_time": "01.12.2026 00:10",
   "source": "api.monobank.ua/bank/currency",
-  "snapshots": 2,
+  "snapshots": 3,
   "changed": "01.12.2026 00:10 (дані банку)"
  },
  {
@@ -57,11 +57,11 @@
   "eur_best": 49.89,
   "eur_best_at": "09:03",
   "best": "45,43 / 49,89",
-  "checked": "2026-12-01 09:35+02:00",
+  "checked": "2026-12-01 09:39+02:00",
   "bank_time": "",
   "source": "a-bank.com.ua, «Курси валют у застосунку» (exchangeRates.processing)",
-  "snapshots": 2,
-  "changed": "30.11.2026 11:03 (за нашими перевірками)"
+  "snapshots": 3,
+  "changed": "01.12.2026 09:03 (перевірено сьогодні; курс без змін з 30.11)"
  },
  {
   "bank": "ОТП Банк",
@@ -73,10 +73,10 @@
   "eur_best": 49.6,
   "eur_best_at": "09:03",
   "best": "45,30 / 49,60",
-  "checked": "2026-12-01 09:35+02:00",
+  "checked": "2026-12-01 09:39+02:00",
   "bank_time": "",
   "source": "otpbank.com.ua, вкладка «OTP Bank UA» (застосунок)",
-  "snapshots": 2,
+  "snapshots": 3,
   "changed": "01.12.2026 09:03 (за нашими перевірками)"
  },
  {
@@ -89,10 +89,10 @@
   "eur_best": 49.89,
   "eur_best_at": "09:35",
   "best": "45,43 / 49,89",
-  "checked": "2026-12-01 09:35+02:00",
+  "checked": "2026-12-01 09:39+02:00",
   "bank_time": "",
   "source": "ukrsibbank.com UKRSIB online",
-  "snapshots": 2,
+  "snapshots": 3,
   "changed": "01.12.2026 09:35 (за нашими перевірками)"
  },
  {
@@ -105,10 +105,10 @@
   "eur_best": 49.5,
   "eur_best_at": "09:03",
   "best": "45,34 / 49,50",
-  "checked": "2026-12-01 09:35+02:00",
+  "checked": "2026-12-01 09:39+02:00",
   "bank_time": "",
   "source": "credit-agricole.ua/kurs-valyut, вкладка «On-line»",
-  "snapshots": 2,
+  "snapshots": 3,
   "changed": "01.12.2026 09:03 (за нашими перевірками)"
  },
  {
@@ -121,10 +121,10 @@
   "eur_best": 49.54,
   "eur_best_at": "09:35",
   "best": "45,37 / 49,54",
-  "checked": "2026-12-01 09:35+02:00",
+  "checked": "2026-12-01 09:39+02:00",
   "bank_time": "",
   "source": "unexbank.ua «В приложении» (non-cash)",
-  "snapshots": 2,
+  "snapshots": 3,
   "changed": "01.12.2026 09:35 (за нашими перевірками)"
  },
  {
@@ -137,10 +137,10 @@
   "eur_best": 49.7,
   "eur_best_at": "09:35",
   "best": "45,35 / 49,70",
-  "checked": "2026-12-01 09:35+02:00",
+  "checked": "2026-12-01 09:39+02:00",
   "bank_time": "",
   "source": "raiffeisen.ua MyRaif",
-  "snapshots": 1,
+  "snapshots": 2,
   "changed": "01.12.2026 09:35 (за нашими перевірками)"
  },
  {
@@ -153,11 +153,11 @@
   "eur_best": 49.8,
   "eur_best_at": "09:35",
   "best": "45,45 / 49,80",
-  "checked": "2026-12-01 09:35+02:00",
+  "checked": "2026-12-01 09:39+02:00",
   "bank_time": "",
   "source": "sensebank.ua Онлайн",
-  "snapshots": 1,
-  "changed": "30.11.2026 18:03 (за нашими перевірками)"
+  "snapshots": 2,
+  "changed": "01.12.2026 09:35 (перевірено сьогодні; курс без змін з 30.11)"
  },
  {
   "bank": "Ощадбанк",
@@ -169,10 +169,10 @@
   "eur_best": 49.6,
   "eur_best_at": "09:35",
   "best": "45,35 / 49,60",
-  "checked": "2026-12-01 09:35+02:00",
+  "checked": "2026-12-01 09:39+02:00",
   "bank_time": "",
   "source": "oschadbank.ua Мобільний Ощад",
-  "snapshots": 1,
+  "snapshots": 2,
   "changed": "01.12.2026 09:35 (за нашими перевірками)"
  },
  {
@@ -185,10 +185,10 @@
   "eur_best": 49.7,
   "eur_best_at": "09:35",
   "best": "45,07 / 49,70",
-  "checked": "2026-12-01 09:35+02:00",
+  "checked": "2026-12-01 09:39+02:00",
   "bank_time": "",
   "source": "bank.com.ua Мобільний банкінг",
-  "snapshots": 1,
+  "snapshots": 2,
   "changed": "01.12.2026 09:35 (за нашими перевірками)"
  },
  {
@@ -201,10 +201,10 @@
   "eur_best": 49.65,
   "eur_best_at": "09:35",
   "best": "45,45 / 49,65",
-  "checked": "2026-12-01 09:35+02:00",
+  "checked": "2026-12-01 09:39+02:00",
   "bank_time": "",
   "source": "ugb.ua mobile",
-  "snapshots": 1,
+  "snapshots": 2,
   "changed": "01.12.2026 09:35 (за нашими перевірками)"
  },
  {
@@ -217,11 +217,11 @@
   "eur_best": 49.65,
   "eur_best_at": "09:35",
   "best": "45,25 / 49,65",
-  "checked": "2026-12-01 09:35+02:00",
+  "checked": "2026-12-01 09:39+02:00",
   "bank_time": "",
   "source": "alb.ua Картковий Основний",
-  "snapshots": 1,
-  "changed": "30.11.2026 18:03 (за нашими перевірками)"
+  "snapshots": 2,
+  "changed": "01.12.2026 09:35 (перевірено сьогодні; курс без змін з 30.11)"
  },
  {
   "bank": "ПУМБ",
