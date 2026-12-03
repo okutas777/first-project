@@ -89,8 +89,9 @@ try { if (new URLSearchParams(location.search).get('mode') === 'buy' || localSto
 function applyMode() {
   S = MODE === 'sell' ? 1 : -1;
   const k = c => MODE === 'sell' ? c : c + '_buy';
-  const has = r => r[k('usd')] != null && r[k('eur')] != null;
-  DATA = RAW.filter(has).map(r => ({ ...r, usd: +r[k('usd')], eur: +r[k('eur')], usd_best: r[k('usd') + '_best'], eur_best: r[k('eur') + '_best'],
+  const has = r => r[k('usd')] != null || r[k('eur')] != null;
+  const num = v => v == null ? null : +v;  // null — курс не враховується (прочерк), напр. USD Південного = курс НБУ
+  DATA = RAW.filter(has).map(r => ({ ...r, usd: num(r[k('usd')]), eur: num(r[k('eur')]), usd_best: r[k('usd') + '_best'], eur_best: r[k('eur') + '_best'],
     usd_best_at: r[k('usd') + '_best_at'], eur_best_at: r[k('eur') + '_best_at'] }));
   NOBUY = RAW.filter(r => !has(r)).map(r => r.bank);
   document.getElementById('title').textContent = MODE === 'sell' ? 'Курси продажу валюти онлайн' : 'Курси купівлі валюти онлайн';
@@ -100,11 +101,12 @@ function applyMode() {
 const PENDING = ['ПУМБ'];
 
 function position(c) {
-  const ours = DATA.find(r => r.ours === 'так'), comps = DATA.filter(r => r.ours !== 'так');
+  const D = DATA.filter(r => r[c] != null);
+  const ours = D.find(r => r.ours === 'так'), comps = D.filter(r => r.ours !== 'так');
   if (!ours || !comps.length) return null;
   const best = comps.reduce((a, b) => (S * b[c] < S * a[c] ? b : a));
   const raw = +(ours[c] - best[c]).toFixed(4), diff = S * raw;  // diff < 0 — ми вигідніші для клієнта
-  return { ours: ours[c], best, raw, diff, rank: 1 + DATA.filter(r => S * r[c] < S * ours[c]).length, n: DATA.length };
+  return { ours: ours[c], best, raw, diff, rank: 1 + D.filter(r => S * r[c] < S * ours[c]).length, n: D.length };
 }
 
 function drawOurs() {
@@ -138,7 +140,7 @@ function drawStrip() {
   const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
   el.onclick = ev => { if (!ev.target.closest('circle')) tip.style('display', 'none'); };
   [['usd', 'USD'], ['eur', 'EUR']].forEach(([c, name], i) => {
-    const all = DATA.slice().sort((a, b) => S * (a[c] - b[c]) || (a.ours === 'так' ? -1 : 1));
+    const all = DATA.filter(r => r[c] != null).sort((a, b) => S * (a[c] - b[c]) || (a.ours === 'так' ? -1 : 1));
     const oi = all.findIndex(r => r.ours === 'так');
     const shown = all.slice(0, oi < 0 ? 3 : oi + 3);
     if (!shown.length) return;
@@ -176,17 +178,18 @@ function drawStrip() {
 
 function drawRows() {
   const tb = document.getElementById('rows'); tb.innerHTML = '';
-  const pick = S > 0 ? d3.min : d3.max, minU = pick(DATA, r => +r.usd), minE = pick(DATA, r => +r.eur);
-  DATA.slice().sort((a, b) => { const o = SORT === 'usd' ? 'eur' : 'usd'; return a.ours === 'так' ? -1 : b.ours === 'так' ? 1 : S * (a[SORT] - b[SORT]) || S * (a[o] - b[o]); }).forEach(r => {
+  const pick = S > 0 ? d3.min : d3.max, minU = pick(DATA, r => r.usd), minE = pick(DATA, r => r.eur);
+  const nv = v => v == null ? Infinity : S * v;
+  DATA.slice().sort((a, b) => { const o = SORT === 'usd' ? 'eur' : 'usd'; return a.ours === 'так' ? -1 : b.ours === 'так' ? 1 : nv(a[SORT]) - nv(b[SORT]) || nv(a[o]) - nv(b[o]); }).forEach(r => {
     const tr = document.createElement('tr'); tr.className = 'r' + (r.ours === 'так' ? ' ours' : '');
     [r.bank, fmt(r.usd), fmt(r.eur), `${fmt(r.usd_best)} / ${fmt(r.eur_best)}`, changed(r.changed)].forEach((v, i) => {
       const td = document.createElement('td'); td.textContent = v;
-      if ((i === 1 && +r.usd === minU) || (i === 2 && +r.eur === minE)) td.className = 'best';
+      if ((i === 1 && r.usd != null && r.usd === minU) || (i === 2 && r.eur != null && r.eur === minE)) td.className = 'best';
       tr.appendChild(td);
     });
     const hr = document.createElement('tr'); hr.className = 'rh'; hr.hidden = true;
     const htd = document.createElement('td'); htd.colSpan = 5;
-    htd.textContent = `Джерело: ${r.source}.${r.changed ? ` Курс змінено: ${r.changed}.` : ''} Найкращий за день: USD о ${r.usd_best_at}, EUR о ${r.eur_best_at}; перевірок сьогодні: ${r.snapshots}.`;
+    htd.textContent = `${r.note && MODE === 'sell' ? `USD: ${r.note}. ` : ''}Джерело: ${r.source}.${r.changed ? ` Курс змінено: ${r.changed}.` : ''} Найкращий за день: USD о ${r.usd_best_at}, EUR о ${r.eur_best_at}; перевірок сьогодні: ${r.snapshots}.`;
     hr.appendChild(htd); tr.onclick = () => { hr.hidden = !hr.hidden; };
     tb.append(tr, hr);
   });
