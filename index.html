@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Курси купівлі валюти онлайн</title>
+<title>Курси продажу валюти онлайн</title>
 <style>
 :root{--bg:#f6f7f9;--panel:#fff;--fg:#14171c;--muted:#6b7280;--line:#e5e7eb;--grid:#d9dde3;--ok:#137a3a;--warn:#b7791f;--bad:#b42318;--us:#1f5fd6;--tipbg:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121418;--panel:#1c1f25;--fg:#e8eaed;--muted:#9aa0a6;--line:#2c3038;--grid:#3a3f48;--ok:#4cc27a;--warn:#e0a640;--bad:#f07167;--us:#6ea0ff;--tipbg:#262a31}}
@@ -46,7 +46,7 @@ tr.rh td{white-space:normal;text-align:left;font-weight:400;color:var(--muted);f
 </head>
 <body>
 <div class="fx">
-  <header><h1>Курси купівлі валюти онлайн</h1><p class="sub">Перевірка: <span id="checked">—</span></p></header>
+  <header><h1>Курси продажу валюти онлайн</h1><p class="sub">Перевірка: <span id="checked">—</span></p></header>
   <section class="card"><div class="grid">
     <div class="cur"><span class="lbl">USD</span><div class="line"><span class="big" id="big-usd">—</span><button class="chip" id="chip-usd" type="button">—</button></div><p class="hint" id="hint-usd" hidden></p></div>
     <div class="cur"><span class="lbl">EUR</span><div class="line"><span class="big" id="big-eur">—</span><button class="chip" id="chip-eur" type="button">—</button></div><p class="hint" id="hint-eur" hidden></p></div>
@@ -103,9 +103,9 @@ function drawOurs() {
     chip.onclick = () => { hint.hidden = !hint.hidden; };
     const sym = c === 'usd' ? '$' : '€', who = p.best.bank, bc = fmt(p.best[c]);
     hint.textContent = p.diff < 0
-      ? `Ми дешевші за найкращого конкурента (${who}, ${bc}) на ${fmt(-p.diff)} грн. На купівлі 1 000 ${sym} клієнт заплатить у нас на ${money(p.diff * 1000)} грн менше.`
+      ? `Ми дешевші за найкращого конкурента (${who}, ${bc}) на ${fmt(-p.diff)} грн. При продажу 1 000 ${sym} клієнт заплатить у нас на ${money(p.diff * 1000)} грн менше.`
       : p.diff === 0 ? `Наш курс дорівнює найкращому серед конкурентів (${who}, ${bc}).`
-      : `Найкращий конкурент — ${who} (${bc}), він дешевший на ${fmt(p.diff)} грн. На купівлі 1 000 ${sym} клієнт переплатить у нас ${money(p.diff * 1000)} грн. Щоб стати першими, курс має бути нижчим за ${bc}.`;
+      : `Найкращий конкурент — ${who} (${bc}), він дешевший на ${fmt(p.diff)} грн. При продажу 1 000 ${sym} клієнт переплатить у нас ${money(p.diff * 1000)} грн. Щоб стати першими, курс має бути нижчим за ${bc}.`;
   });
 }
 
