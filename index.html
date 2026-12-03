@@ -42,11 +42,12 @@ tr.rh td{white-space:normal;text-align:left;font-weight:400;color:var(--muted);f
 .seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:4px 14px;border-radius:999px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--panel);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .err{color:var(--bad)}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 </style>
 </head>
 <body>
 <div class="fx">
-  <header><h1>Курси продажу валюти онлайн</h1><p class="sub">Перевірка: <span id="checked">—</span></p></header>
+  <header class="hdr"><div><h1 id="title">Курси продажу валюти онлайн</h1><p class="sub">Перевірка: <span id="checked">—</span></p></div><div class="seg" id="mode" role="group" aria-label="Курс"><button type="button" data-mode="sell" aria-pressed="true">Продаж</button><button type="button" data-mode="buy" aria-pressed="false">Купівля</button></div></header>
   <section class="card"><div class="grid">
     <div class="cur"><span class="lbl">USD</span><div class="line"><span class="big" id="big-usd">—</span><button class="chip" id="chip-usd" type="button">—</button></div><p class="hint" id="hint-usd" hidden></p></div>
     <div class="cur"><span class="lbl">EUR</span><div class="line"><span class="big" id="big-eur">—</span><button class="chip" id="chip-eur" type="button">—</button></div><p class="hint" id="hint-eur" hidden></p></div>
@@ -79,30 +80,50 @@ const FX_ICONS = {
   'ПУМБ': '<circle cx="12" cy="12" r="12" fill="#E2312F"/><text x="12" y="14.3" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="6.8" fill="#fff">пумб</text>',
 };
 
-let DATA = [];
+let RAW = [], DATA = [], NOBUY = [];
 let SORT = 'usd';
+// Перемикач: «Продаж» — курс, за яким банк продає валюту клієнту (для клієнта краще нижчий);
+// «Купівля» — курс, за яким банк купує валюту в клієнта (для клієнта краще вищий).
+let MODE = 'sell', S = 1;
+try { if (new URLSearchParams(location.search).get('mode') === 'buy' || localStorage.getItem('fxMode') === 'buy') MODE = 'buy'; } catch (e) {}
+function applyMode() {
+  S = MODE === 'sell' ? 1 : -1;
+  const k = c => MODE === 'sell' ? c : c + '_buy';
+  const has = r => r[k('usd')] != null && r[k('eur')] != null;
+  DATA = RAW.filter(has).map(r => ({ ...r, usd: +r[k('usd')], eur: +r[k('eur')], usd_best: r[k('usd') + '_best'], eur_best: r[k('eur') + '_best'],
+    usd_best_at: r[k('usd') + '_best_at'], eur_best_at: r[k('eur') + '_best_at'] }));
+  NOBUY = RAW.filter(r => !has(r)).map(r => r.bank);
+  document.getElementById('title').textContent = MODE === 'sell' ? 'Курси продажу валюти онлайн' : 'Курси купівлі валюти онлайн';
+  document.title = document.getElementById('title').textContent;
+  document.querySelectorAll('#mode button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === MODE)));
+}
 const PENDING = ['ПУМБ'];
 
 function position(c) {
   const ours = DATA.find(r => r.ours === 'так'), comps = DATA.filter(r => r.ours !== 'так');
   if (!ours || !comps.length) return null;
-  const best = comps.reduce((a, b) => (b[c] < a[c] ? b : a));
-  const diff = +(ours[c] - best[c]).toFixed(4);
-  return { ours: ours[c], best, diff, rank: 1 + DATA.filter(r => r[c] < ours[c]).length, n: DATA.length };
+  const best = comps.reduce((a, b) => (S * b[c] < S * a[c] ? b : a));
+  const raw = +(ours[c] - best[c]).toFixed(4), diff = S * raw;  // diff < 0 — ми вигідніші для клієнта
+  return { ours: ours[c], best, raw, diff, rank: 1 + DATA.filter(r => S * r[c] < S * ours[c]).length, n: DATA.length };
 }
 
 function drawOurs() {
   const o = DATA.find(r => r.ours === 'так');
   document.getElementById('checked').textContent = o ? String(o.checked).replace(/^(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d).*$/, '$3.$2.$1, $4') : '—';
   ['usd', 'eur'].forEach(c => {
-    const p = position(c); if (!p) return;
+    const p = position(c);
+    if (!p) { document.getElementById('big-' + c).textContent = '—'; document.getElementById('chip-' + c).textContent = '—'; return; }
     document.getElementById('big-' + c).textContent = fmt(p.ours);
     const chip = document.getElementById('chip-' + c), hint = document.getElementById('hint-' + c);
     chip.className = 'chip ' + (p.rank === 1 ? 'good' : p.diff <= 0.1 ? 'mid' : 'bad');
     chip.innerHTML = `<span class="dot"></span><span>${p.rank} місце з ${p.n} · ${signed(p.diff)} грн</span>`;
     chip.onclick = () => { hint.hidden = !hint.hidden; };
     const sym = c === 'usd' ? '$' : '€', who = p.best.bank, bc = fmt(p.best[c]);
-    hint.textContent = p.diff < 0
+    hint.textContent = MODE === 'buy' ? (p.diff < 0
+      ? `Ми купуємо дорожче за найкращого конкурента (${who}, ${bc}) на ${fmt(-p.diff)} грн. При купівлі 1 000 ${sym} клієнт отримає у нас на ${money(p.diff * 1000)} грн більше.`
+      : p.diff === 0 ? `Наш курс дорівнює найкращому серед конкурентів (${who}, ${bc}).`
+      : `Найкращий конкурент — ${who} (${bc}), він купує дорожче на ${fmt(p.diff)} грн. При купівлі 1 000 ${sym} клієнт отримає у нас на ${money(p.diff * 1000)} грн менше. Щоб стати першими, курс має бути вищим за ${bc}.`)
+      : p.diff < 0
       ? `Ми дешевші за найкращого конкурента (${who}, ${bc}) на ${fmt(-p.diff)} грн. При продажу 1 000 ${sym} клієнт заплатить у нас на ${money(p.diff * 1000)} грн менше.`
       : p.diff === 0 ? `Наш курс дорівнює найкращому серед конкурентів (${who}, ${bc}).`
       : `Найкращий конкурент — ${who} (${bc}), він дешевший на ${fmt(p.diff)} грн. При продажу 1 000 ${sym} клієнт переплатить у нас ${money(p.diff * 1000)} грн. Щоб стати першими, курс має бути нижчим за ${bc}.`;
@@ -113,16 +134,17 @@ function drawStrip() {
   const el = document.getElementById('strip'); el.innerHTML = '';
   const W = Math.max(260, el.clientWidth), rowH = 80, top = 4, L = 52, R = 24, Y = 40;
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${top + rowH * 2}`).attr('height', top + rowH * 2)
-    .attr('role', 'img').attr('aria-label', 'Акордбанк серед конкурентів: ліворуч дешевше');
+    .attr('role', 'img').attr('aria-label', 'Акордбанк серед конкурентів: ліворуч вигідніше для клієнта');
   const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
   el.onclick = ev => { if (!ev.target.closest('circle')) tip.style('display', 'none'); };
   [['usd', 'USD'], ['eur', 'EUR']].forEach(([c, name], i) => {
-    const all = DATA.slice().sort((a, b) => a[c] - b[c] || (a.ours === 'так' ? -1 : 1));
+    const all = DATA.slice().sort((a, b) => S * (a[c] - b[c]) || (a.ours === 'так' ? -1 : 1));
     const oi = all.findIndex(r => r.ours === 'так');
     const shown = all.slice(0, oi < 0 ? 3 : oi + 3);
+    if (!shown.length) return;
     const vals = shown.map(r => +r[c]);
     const lo = d3.min(vals), hi = d3.max(vals), pad = Math.max((hi - lo) * 0.12, 0.02);
-    const x = d3.scaleLinear().domain([lo - pad, hi + pad]).range([L, W - R]);
+    const x = d3.scaleLinear().domain(S > 0 ? [lo - pad, hi + pad] : [hi + pad, lo - pad]).range([L, W - R]);
     const g = svg.append('g').attr('transform', `translate(0,${top + i * rowH})`);
     g.append('text').attr('class', 'cur').attr('x', 0).attr('y', Y + 4).text(name).style('font-weight', 700).style('fill', 'var(--fg)');
     g.append('line').attr('x1', L).attr('x2', W - R).attr('y1', Y).attr('y2', Y).style('stroke', 'var(--grid)');
@@ -154,8 +176,8 @@ function drawStrip() {
 
 function drawRows() {
   const tb = document.getElementById('rows'); tb.innerHTML = '';
-  const minU = d3.min(DATA, r => +r.usd), minE = d3.min(DATA, r => +r.eur);
-  DATA.slice().sort((a, b) => { const o = SORT === 'usd' ? 'eur' : 'usd'; return a.ours === 'так' ? -1 : b.ours === 'так' ? 1 : a[SORT] - b[SORT] || a[o] - b[o]; }).forEach(r => {
+  const pick = S > 0 ? d3.min : d3.max, minU = pick(DATA, r => +r.usd), minE = pick(DATA, r => +r.eur);
+  DATA.slice().sort((a, b) => { const o = SORT === 'usd' ? 'eur' : 'usd'; return a.ours === 'так' ? -1 : b.ours === 'так' ? 1 : S * (a[SORT] - b[SORT]) || S * (a[o] - b[o]); }).forEach(r => {
     const tr = document.createElement('tr'); tr.className = 'r' + (r.ours === 'так' ? ' ours' : '');
     [r.bank, fmt(r.usd), fmt(r.eur), `${fmt(r.usd_best)} / ${fmt(r.eur_best)}`, changed(r.changed)].forEach((v, i) => {
       const td = document.createElement('td'); td.textContent = v;
@@ -169,23 +191,29 @@ function drawRows() {
     tb.append(tr, hr);
   });
   // Банки, курс яких ще не надходить: показуємо в самому кінці з прочерками
-  PENDING.filter(b => !DATA.some(r => r.bank === b)).forEach(b => {
+  // У режимі «Купівля» — і банки, що не публікують курс купівлі (прочерк)
+  [...NOBUY, ...PENDING.filter(b => !RAW.some(r => r.bank === b))].forEach(b => {
     const tr = document.createElement('tr'); tr.className = 'pend';
     [b, '—', '—', '—', '—'].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
     tb.appendChild(tr);
   });
 }
 
-document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+document.querySelectorAll('#mode button').forEach(b => b.onclick = () => {
+  MODE = b.dataset.mode; try { localStorage.setItem('fxMode', MODE); } catch (e) {}
+  applyMode(); if (RAW.length) drawAll();
+});
+document.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => {
   SORT = b.dataset.sort;
-  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  document.querySelectorAll('[data-sort]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   if (DATA.length) drawRows();
 });
 function drawAll() { drawOurs(); drawStrip(); drawRows(); }
 fetch('data.json?t=' + Date.now(), { cache: 'no-store' })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(d => { DATA = d.map(r => ({ ...r, usd: +r.usd, eur: +r.eur })); drawAll(); })
+  .then(d => { RAW = d; applyMode(); drawAll(); })
   .catch(e => { document.getElementById('checked').innerHTML = `<span class="err">не вдалося завантажити дані (${e.message})</span>`; });
+applyMode();
 let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => DATA.length && drawStrip(), 150); });
 </script>
 </body>
