@@ -90,7 +90,7 @@ function applyMode() {
   S = MODE === 'sell' ? 1 : -1;
   const k = c => MODE === 'sell' ? c : c + '_buy';
   const has = r => r[k('usd')] != null || r[k('eur')] != null;
-  const num = v => v == null ? null : +v;  // null — курс не враховується (прочерк), напр. USD Південного = курс НБУ
+  const num = v => v == null ? null : +v;  // null — курс не враховується (прочерк)
   DATA = RAW.filter(has).map(r => ({ ...r, usd: num(r[k('usd')]), eur: num(r[k('eur')]), usd_best: r[k('usd') + '_best'], eur_best: r[k('eur') + '_best'],
     usd_best_at: r[k('usd') + '_best_at'], eur_best_at: r[k('eur') + '_best_at'] }));
   NOBUY = RAW.filter(r => !has(r)).map(r => r.bank);
@@ -98,7 +98,7 @@ function applyMode() {
   document.title = document.getElementById('title').textContent;
   document.querySelectorAll('#mode button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === MODE)));
 }
-const PENDING = ['ПУМБ'];
+const PENDING = ['ПУМБ', 'Південний'];  // курси лише зі скрінів застосунку
 
 function position(c) {
   const D = DATA.filter(r => r[c] != null);
